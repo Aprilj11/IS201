@@ -66,3 +66,128 @@
     float: left;
     margin-left: 20px;
 }
+/* ==========================================
+   MOBILE RESPONSIVE LAYOUT
+   Only applies to screens 768px or smaller
+   ========================================== */
+
+@media screen and (max-width: 768px) {
+
+    /* Change the page to a single-column layout */
+    .AboutMe {
+        height: auto;
+        min-height: 100vh;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr auto;
+        grid-template-areas:
+            "header"
+            "leftmenu"
+            "mainbody"
+            "footer";
+        font-size: 16px;
+        line-height: 1.5;
+    }
+
+    /* Header and navigation */
+    .AboutMe .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 15px;
+    }
+
+    /* Resize profile picture */
+    .AboutMe .header img {
+        float: none;
+        height: 75px;
+        width: auto;
+    }
+
+    .AboutMe .subheader {
+        float: none;
+        margin-left: 0;
+    }
+
+    /* Move section links above main content */
+    .AboutMe .leftmenu {
+        border-right: none;
+        border-bottom: 1px solid rgb(227, 135, 151);
+        text-align: center;
+        overflow: visible;
+        padding: 15px;
+    }
+
+    /* Hide the empty right menu */
+    .AboutMe .rightmenu {
+        display: none;
+    }
+
+    /* Allow normal vertical scrolling */
+    .AboutMe .mainbody {
+        overflow: visible;
+        min-width: 0;
+        padding: 15px;
+        overflow-wrap: break-word;
+    }
+
+    /* Adjust main heading */
+    .AboutMe h1 {
+        font-size: 28px;
+        text-align: center;
+    }
+
+    .AboutMe h4 {
+        text-align: center;
+    }
+
+    /* Adjust biography box */
+    .AboutMe .box3 {
+        margin: 15px 0;
+    }
+
+    .AboutMe .box2 {
+        padding: 12px;
+    }
+
+    /* Arrange photos in two columns */
+    .AboutMe .mainbody > img {
+        width: 48%;
+        height: auto;
+        vertical-align: middle;
+        margin-bottom: 8px;
+    }
+
+    /* Resize YouTube video */
+    .AboutMe .mainbody > iframe {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+    }
+
+    /* Resize Tableau container */
+    .AboutMe .tableau-box {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 100%;
+        margin: 15px 0;
+        padding: 0;
+        overflow-x: auto;
+    }
+
+    /* Prevent other images from overflowing */
+    .AboutMe .mainbody img {
+        max-width: 100%;
+    }
+
+    /* Adjust footer */
+    .AboutMe .footer {
+        padding: 15px;
+        font-size: 12px;
+    }
+
+    /* Smooth scrolling between sections */
+    html {
+        scroll-behavior: smooth;
+    }
+}
