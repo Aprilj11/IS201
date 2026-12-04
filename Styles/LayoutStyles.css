@@ -1,0 +1,68 @@
+
+/* LayoutStyles.css - layout for the About Me (scratch) page only.
+   Do not link this file to the Bootstrap pages.
+   Font family, text color, and background color live in Styles.CSS,
+   so this file no longer styles body font or background. */
+
+/* Page frame: a grid that fills the browser window.
+   Header on top, footer on the bottom, three columns in the middle. */
+.AboutMe {
+    margin: 0;
+    height: 100vh;
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr) 120px;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+        "header header header"
+        "leftmenu mainbody rightmenu"
+        "footer footer footer";
+}
+
+/* Shared styles for all five divs */
+.common {
+    box-sizing: border-box;
+    padding: 10px;
+    min-height: 0;
+}
+
+.header {
+    grid-area: header;
+    display: flow-root; /* keeps the floated picture and links inside the header */
+    border-bottom: 1px solid rgb(227, 135, 151);
+}
+
+.leftmenu {
+    grid-area: leftmenu;
+    overflow-y: auto;
+    border-right: 1px solid rgb(227, 135, 151);
+}
+
+/* The main body scrolls inside its own box, so no spacer paragraphs are needed */
+.mainbody {
+    grid-area: mainbody;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+}
+
+.rightmenu {
+    grid-area: rightmenu;
+    overflow-y: auto;
+    border-left: 1px solid rgb(227, 135, 151);
+}
+
+.footer {
+    grid-area: footer;
+    border-top: 1px solid rgb(227, 135, 151);
+    font-size: 13px;
+    color: #555555;
+    text-align: center;
+}
+
+.header img {
+    float: left;
+}
+
+.subheader {
+    float: left;
+    margin-left: 20px;
+}

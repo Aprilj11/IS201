@@ -1,0 +1,38 @@
+ body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 15px;
+            color: black;
+        }
+        a {
+            color: #b8445f;
+            text-decoration: none;
+        }
+        a:hover{text-decoration: underline;
+    }
+/* first box sets border around the about me paragraph. second box dets padding space to 5 pixels, and box 3 sets the margin of that paragraph to 30 pixels */
+.AboutMe .box1 {border: 1px solid rgb(227, 135, 151);}
+.AboutMe .box2 {padding: 5px;}
+.AboutMe .box3 {margin: 30px;}
+
+/* Custom background color for the About Me page */
+.AboutMe {
+    background-color: linen;
+}
+
+/* Frame around the Tableau graph, sized to match the YouTube video */
+.tableau-box {
+    box-sizing: border-box;
+    max-width: 1500px;
+    margin: 20px 0;
+    padding: 5px;
+}
+/* Make links in the main column and left menu easy to spot */
+.mainbody a,
+.leftmenu a {
+    color: #b8445f;
+    text-decoration: underline;
+}
+/* Removes the default border around the embedded YouTube video */
+iframe {
+    border: 0;
+}
