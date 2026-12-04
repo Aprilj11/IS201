@@ -1,0 +1,577 @@
+<!--Comment
+April Jensen
+IS 201 Section 005
+Euro Trip Memory Match - a travel matching game (single page: HTML, CSS, and JavaScript together)
+-->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Euro Trip Memory Match</title>
+    <style>
+        /* ---------- Colors and base styles ---------- */
+        :root {
+            --linen: #faf0e6;
+            --pink: rgb(227, 135, 151);
+            --rose: #b8445f;
+            --rose-dark: #8f2f47;
+            --ink: #3b2a2f;
+            --card-back-1: #f2a7b5;
+            --card-back-2: #e38797;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px 14px 40px;
+            background-color: var(--linen);
+            color: var(--ink);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 16px;
+            line-height: 1.4;
+        }
+
+        .page {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin: 0 0 4px;
+            text-align: center;
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--rose);
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            margin: 0 0 18px;
+            text-align: center;
+        }
+
+        a {
+            color: var(--rose);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* ---------- Stats bar and button ---------- */
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .stat {
+            min-width: 92px;
+            padding: 6px 12px;
+            text-align: center;
+            background: #ffffff;
+            border: 1px solid var(--pink);
+            border-radius: 8px;
+        }
+
+        .stat .label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat .value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--rose-dark);
+        }
+
+        button.action {
+            padding: 10px 18px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #ffffff;
+            background: var(--rose);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button.action:hover {
+            background: var(--rose-dark);
+        }
+
+        button.action:focus-visible,
+        .card:focus-visible {
+            outline: 3px solid var(--rose-dark);
+            outline-offset: 3px;
+        }
+
+        /* ---------- Game board ---------- */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .card {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            padding: 0;
+            background: none;
+            border: none;
+            cursor: pointer;
+            perspective: 700px;
+            font-family: inherit;
+        }
+
+        .card-inner {
+            position: absolute;
+            inset: 0;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .face {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            border-radius: 10px;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .back {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--card-back-1), var(--card-back-2));
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(59, 42, 47, 0.25);
+            color: #ffffff;
+            font-size: 2.2rem;
+        }
+
+        .card:hover .back {
+            filter: brightness(1.06);
+        }
+
+        .front {
+            transform: rotateY(180deg);
+            background: #ffffff;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(59, 42, 47, 0.25);
+        }
+
+        .front img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .front .city {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 5px 4px;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #ffffff;
+            background: rgba(59, 42, 47, 0.72);
+        }
+
+        .card.matched .front {
+            border-color: var(--pink);
+            box-shadow: 0 0 0 3px var(--pink);
+        }
+
+        .card.matched .front::after {
+            content: "\2713";
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 24px;
+            height: 24px;
+            line-height: 24px;
+            text-align: center;
+            font-weight: bold;
+            color: #ffffff;
+            background: var(--rose);
+            border-radius: 50%;
+        }
+
+        /* ---------- Fun fact box ---------- */
+        .fact {
+            min-height: 64px;
+            margin-bottom: 16px;
+            padding: 12px 16px;
+            background: #ffffff;
+            border: 1px solid var(--pink);
+            border-left: 6px solid var(--pink);
+            border-radius: 8px;
+        }
+
+        .fact strong {
+            color: var(--rose-dark);
+        }
+
+        /* ---------- Passport ---------- */
+        .passport {
+            margin-bottom: 20px;
+            padding: 12px 16px 16px;
+            background: #fff7f9;
+            border: 2px dashed var(--pink);
+            border-radius: 10px;
+        }
+
+        .passport h2 {
+            margin: 0 0 10px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.1rem;
+            color: var(--rose-dark);
+        }
+
+        .stamps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .stamp {
+            padding: 8px 4px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #8a7a7e;
+            border: 2px dashed #d9c3c8;
+            border-radius: 8px;
+        }
+
+        .stamp.earned {
+            color: var(--rose-dark);
+            font-weight: bold;
+            background: #ffffff;
+            border: 2px solid var(--rose);
+            transform: rotate(-3deg);
+        }
+
+        .stamp.earned:nth-child(even) {
+            transform: rotate(3deg);
+        }
+
+        /* ---------- Win message ---------- */
+        .win {
+            display: none;
+            margin-bottom: 16px;
+            padding: 16px;
+            text-align: center;
+            background: #ffffff;
+            border: 3px solid var(--rose);
+            border-radius: 10px;
+        }
+
+        .win.show {
+            display: block;
+        }
+
+        .win h2 {
+            margin: 0 0 6px;
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--rose);
+        }
+
+        .backlink {
+            text-align: center;
+        }
+
+        /* ---------- Small screens: 3 columns instead of 4 ---------- */
+        @media (max-width: 520px) {
+            .board {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .card-inner {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+        <h1>Euro Trip Memory Match</h1>
+        <p class="subtitle">Match each pair of cities to stamp your passport. Can you do it in fewer moves?</p>
+
+        <div class="stats">
+            <div class="stat"><span class="label">Moves</span><span class="value" id="moves">0</span></div>
+            <div class="stat"><span class="label">Time</span><span class="value" id="time">0:00</span></div>
+            <div class="stat"><span class="label">Best (moves)</span><span class="value" id="best">&ndash;</span></div>
+            <button class="action" id="newGame" type="button">New Game</button>
+        </div>
+
+        <div class="board" id="board"></div>
+
+        <div class="fact" id="fact" aria-live="polite">
+            <strong>Fun fact:</strong> Flip two cards to find a match, and a fact about that city will show up here.
+        </div>
+
+        <div class="passport">
+            <h2>My Passport</h2>
+            <div class="stamps" id="stamps"></div>
+        </div>
+
+        <div class="win" id="win" aria-live="polite">
+            <h2>You made it around Europe!</h2>
+            <p id="winText"></p>
+        </div>
+
+        <p class="backlink"><a href="AboutMe.html">&larr; Back to About Me</a></p>
+    </div>
+
+    <script>
+        // ---------- The six places (file names must match your Images folder exactly) ----------
+        var PLACES = [
+            { id: "rome", city: "Rome", country: "Italy", img: "../Images/rome.jpg",
+              fact: "The Colosseum in Rome was finished in 80 AD and could hold tens of thousands of spectators." },
+            { id: "berlin", city: "Berlin", country: "Germany", img: "../Images/berlin.jpg",
+              fact: "The Berlin Wall fell on November 9, 1989, and a long stretch of it still stands as the East Side Gallery." },
+            { id: "croatia", city: "Dubrovnik", country: "Croatia", img: "../Images/croatia.jpg",
+              fact: "Dubrovnik’s medieval walls are nearly 2 kilometers long and still encircle the Old Town." },
+            { id: "sweden", city: "Stockholm", country: "Sweden", img: "../Images/sweden.jpg",
+              fact: "Stockholm is spread across 14 islands, so you are never far from the water." },
+            { id: "denmark", city: "Copenhagen", country: "Denmark", img: "../Images/denmark.jpg",
+              fact: "Tivoli Gardens in Copenhagen opened in 1843, making it one of the oldest amusement parks in the world." },
+            { id: "athens", city: "Athens", country: "Greece", img: "../Images/athens.jpg",
+              fact: "The Parthenon in Athens was built in the 5th century BC, about 2,500 years ago." }
+        ];
+
+        var boardEl = document.getElementById("board");
+        var movesEl = document.getElementById("moves");
+        var timeEl = document.getElementById("time");
+        var bestEl = document.getElementById("best");
+        var factEl = document.getElementById("fact");
+        var stampsEl = document.getElementById("stamps");
+        var winEl = document.getElementById("win");
+        var winTextEl = document.getElementById("winText");
+
+        var firstCard = null;
+        var lockBoard = false;
+        var moves = 0;
+        var matches = 0;
+        var seconds = 0;
+        var timerId = null;
+        var best = null;
+
+        // Best score is remembered between visits when the browser allows it
+        try {
+            var saved = localStorage.getItem("euroMatchBest");
+            if (saved !== null) {
+                best = parseInt(saved, 10);
+                bestEl.textContent = best;
+            }
+        } catch (err) {
+            best = null;
+        }
+
+        function formatTime(total) {
+            var m = Math.floor(total / 60);
+            var s = total % 60;
+            return m + ":" + (s < 10 ? "0" : "") + s;
+        }
+
+        function shuffle(list) {
+            for (var i = list.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var temp = list[i];
+                list[i] = list[j];
+                list[j] = temp;
+            }
+            return list;
+        }
+
+        function startTimer() {
+            if (timerId === null) {
+                timerId = setInterval(function () {
+                    seconds++;
+                    timeEl.textContent = formatTime(seconds);
+                }, 1000);
+            }
+        }
+
+        function stopTimer() {
+            clearInterval(timerId);
+            timerId = null;
+        }
+
+        function buildStamps() {
+            stampsEl.innerHTML = "";
+            PLACES.forEach(function (place) {
+                var stamp = document.createElement("div");
+                stamp.className = "stamp";
+                stamp.id = "stamp-" + place.id;
+                stamp.textContent = "? ? ?";
+                stampsEl.appendChild(stamp);
+            });
+        }
+
+        function earnStamp(place) {
+            var stamp = document.getElementById("stamp-" + place.id);
+            stamp.className = "stamp earned";
+            stamp.textContent = "\u2708 " + place.country;
+        }
+
+        function makeCard(place) {
+            var card = document.createElement("button");
+            card.type = "button";
+            card.className = "card";
+            card.setAttribute("data-id", place.id);
+            card.setAttribute("aria-label", "Card, face down");
+
+            var inner = document.createElement("div");
+            inner.className = "card-inner";
+
+            var back = document.createElement("div");
+            back.className = "face back";
+            back.textContent = "\u2708";
+
+            var front = document.createElement("div");
+            front.className = "face front";
+
+            var img = document.createElement("img");
+            img.src = place.img;
+            img.alt = place.city + ", " + place.country;
+            img.addEventListener("error", function () {
+                img.style.display = "none";
+                front.style.background = "#fde4ea";
+            });
+
+            var label = document.createElement("div");
+            label.className = "city";
+            label.textContent = place.city;
+
+            front.appendChild(img);
+            front.appendChild(label);
+            inner.appendChild(back);
+            inner.appendChild(front);
+            card.appendChild(inner);
+
+            card.addEventListener("click", function () {
+                flipCard(card, place);
+            });
+            return card;
+        }
+
+        function flipCard(card, place) {
+            if (lockBoard) { return; }
+            if (card.classList.contains("flipped")) { return; }
+
+            startTimer();
+            card.classList.add("flipped");
+            card.setAttribute("aria-label", place.city + ", " + place.country);
+
+            if (firstCard === null) {
+                firstCard = card;
+                return;
+            }
+
+            moves++;
+            movesEl.textContent = moves;
+
+            if (firstCard.getAttribute("data-id") === card.getAttribute("data-id")) {
+                handleMatch(firstCard, card, place);
+            } else {
+                handleMiss(firstCard, card);
+            }
+            firstCard = null;
+        }
+
+        function handleMatch(cardA, cardB, place) {
+            cardA.classList.add("matched");
+            cardB.classList.add("matched");
+            matches++;
+            earnStamp(place);
+            factEl.innerHTML = "<strong>" + place.city + ", " + place.country + ":</strong> " + place.fact;
+
+            if (matches === PLACES.length) {
+                finishGame();
+            }
+        }
+
+        function handleMiss(cardA, cardB) {
+            lockBoard = true;
+            setTimeout(function () {
+                cardA.classList.remove("flipped");
+                cardB.classList.remove("flipped");
+                cardA.setAttribute("aria-label", "Card, face down");
+                cardB.setAttribute("aria-label", "Card, face down");
+                lockBoard = false;
+            }, 900);
+        }
+
+        function finishGame() {
+            stopTimer();
+            var message = "You matched all " + PLACES.length + " cities in " + moves + " moves and " + formatTime(seconds) + ".";
+
+            if (best === null || moves < best) {
+                best = moves;
+                bestEl.textContent = best;
+                message += " That’s a new best!";
+                try {
+                    localStorage.setItem("euroMatchBest", String(best));
+                } catch (err) {
+                    // Saving is optional, so the game keeps working without it
+                }
+            }
+            winTextEl.textContent = message;
+            winEl.classList.add("show");
+        }
+
+        function newGame() {
+            stopTimer();
+            firstCard = null;
+            lockBoard = false;
+            moves = 0;
+            matches = 0;
+            seconds = 0;
+            movesEl.textContent = "0";
+            timeEl.textContent = "0:00";
+            winEl.classList.remove("show");
+            factEl.innerHTML = "<strong>Fun fact:</strong> Flip two cards to find a match, and a fact about that city will show up here.";
+
+            boardEl.innerHTML = "";
+            var deck = shuffle(PLACES.concat(PLACES));
+            deck.forEach(function (place) {
+                boardEl.appendChild(makeCard(place));
+            });
+            buildStamps();
+        }
+
+        document.getElementById("newGame").addEventListener("click", newGame);
+        newGame();
+    </script>
+</body>
+
+</html>
